@@ -1,0 +1,451 @@
+<% assign has_socials = false %>
+<% for pair in socials %>
+  <% if pair[1] and pair[1] != blank %>
+    <% assign has_socials = true %>
+    <% break %>
+  <% endif %>
+<% endfor %>
+<% assign show_support = false %>
+<% if store.business.email or has_socials %>
+  <% assign show_support = true %>
+<% endif %>
+
+<nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegação principal">
+  <div class="mobile-bottom-nav-blob" id="mobile-bottom-nav-blob" aria-hidden="true"></div>
+
+  <a href="/" data-nav-href="/" class="bottom-nav-item" data-nav-item>
+    <span class="bottom-nav-icon-wrap">
+      <i data-lucide="house"></i>
+    </span>
+    <span class="bottom-nav-label">Início</span>
+  </a>
+
+  <% if store.auth %>
+    <a href="/account/orders" data-nav-href="/account/orders" class="bottom-nav-item" data-nav-item>
+      <span class="bottom-nav-icon-wrap">
+        <i data-lucide="package"></i>
+      </span>
+      <span class="bottom-nav-label">Compras</span>
+    </a>
+  <% endif %>
+
+  <button type="button" onclick="openCart()" class="bottom-nav-item" data-nav-item data-nav-action="cart">
+    <span class="bottom-nav-icon-wrap">
+      <i data-lucide="shopping-cart"></i>
+      <span class="bottom-nav-cart-badge" id="bottom-nav-cart-badge" aria-hidden="true"></span>
+    </span>
+    <span class="bottom-nav-label">Carrinho</span>
+  </button>
+
+  <% if show_support %>
+    <button
+      type="button"
+      onclick="toggleBottomSupport(event)"
+      class="bottom-nav-item"
+      data-nav-item
+      data-nav-action="support"
+      id="bottom-support-trigger"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="bottom-support-menu"
+    >
+      <span class="bottom-nav-icon-wrap">
+        <i data-lucide="headset"></i>
+      </span>
+      <span class="bottom-nav-label">Suporte</span>
+    </button>
+  <% endif %>
+</nav>
+
+<% if show_support %>
+  <div
+    id="bottom-support-menu"
+    class="bottom-support-menu"
+    data-state="closed"
+    role="dialog"
+    aria-modal="false"
+    aria-label="Canais de atendimento"
+    aria-hidden="true"
+  >
+    <div class="bottom-support-card">
+      <div class="flex items-center gap-2 px-1">
+        <i data-lucide="headset" class="size-5 text-primary"></i>
+        <h3 class="font-semibold text-base">Canais de atendimento</h3>
+      </div>
+
+      <hr class="bg-muted my-3">
+
+      <div class="space-y-1.5">
+        <% if has_socials %>
+          <% for pair in socials %>
+            <% assign social = pair[0] %>
+            <% assign social_url = pair[1] %>
+            <% if social_url %>
+              <% assign social_image = '/public/assets/images/brands/' | append: social | append: '.svg' %>
+              <% assign social_name = social | capitalize %>
+
+              <% if social == 'whatsapp' %>
+                <% assign social_color = '#25D366' %>
+              <% elsif social == 'discord' %>
+                <% assign social_color = '#5865F2' %>
+              <% elsif social == 'telegram' %>
+                <% assign social_color = '#0088CC' %>
+              <% elsif social == 'instagram' %>
+                <% assign social_color = '#C13584' %>
+              <% elsif social == 'twitter' %>
+                <% assign social_color = '#1DA1F2' %>
+              <% elsif social == 'youtube' %>
+                <% assign social_color = '#FF0000' %>
+              <% elsif social == 'facebook' %>
+                <% assign social_color = '#1877F2' %>
+              <% elsif social == 'tiktok' %>
+                <% assign social_color = '#ffffff' %>
+              <% else %>
+                <% assign social_color = 'currentColor' %>
+              <% endif %>
+
+              <a
+                href="<%= social_url %>"
+                target="_blank"
+                class="flex items-center justify-between gap-3 p-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors group"
+              >
+                <svg
+                  class="size-5 shrink-0"
+                  style="mask-position:center;mask-repeat:no-repeat;mask-size:contain;
+                  mask-image:url('<%= social_image | cdn %>');
+                  -webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain;
+                  -webkit-mask-image:url('<%= social_image | cdn %>');
+                  background-color: <%= social_color %>;"
+                ></svg>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold text-sm"><%= social_name %></div>
+                </div>
+                <i data-lucide="external-link" class="size-4 text-muted-foreground group-hover:text-foreground transition-colors"></i>
+              </a>
+            <% endif %>
+          <% endfor %>
+        <% endif %>
+
+        <% if has_socials and store.business.email %>
+          <hr class="bg-muted my-3">
+        <% endif %>
+
+        <% if store.business.email %>
+          <a
+            href="mailto:<%= store.business.email %>"
+            class="flex items-center justify-between gap-3 p-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors group"
+          >
+            <i data-lucide="mail" class="size-5 text-primary shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">Email</div>
+              <div class="text-xs text-muted-foreground truncate"><%= store.business.email %></div>
+            </div>
+            <i data-lucide="external-link" class="size-4 text-muted-foreground group-hover:text-foreground transition-colors"></i>
+          </a>
+        <% endif %>
+      </div>
+    </div>
+  </div>
+<% endif %>
+
+<script>
+  (function () {
+    const nav = document.getElementById('mobile-bottom-nav');
+    if (!nav) return;
+    const blob = document.getElementById('mobile-bottom-nav-blob');
+    const items = Array.from(nav.querySelectorAll('[data-nav-item]'));
+
+    function getIconCenter(item) {
+      const icon = item.querySelector('.bottom-nav-icon-wrap');
+      if (!icon) return null;
+      const navRect = nav.getBoundingClientRect();
+      const r = icon.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2 - navRect.left,
+        y: r.top + r.height / 2 - navRect.top,
+      };
+    }
+
+    function moveBlobTo(item, animate) {
+      if (!blob) return;
+      if (!item) {
+        blob.style.opacity = '0';
+        return;
+      }
+      const c = getIconCenter(item);
+      if (!c) return;
+      if (animate === false) {
+        blob.style.transition = 'none';
+      }
+      blob.style.transform = 'translate(' + (c.x - 24) + 'px, ' + (c.y - 24) + 'px)';
+      blob.style.opacity = '1';
+      if (animate === false) {
+        void blob.offsetWidth;
+        blob.style.transition = '';
+      }
+    }
+
+    function setActive(item, opts) {
+      opts = opts || {};
+      items.forEach((i) => i.classList.remove('is-active'));
+      if (item) item.classList.add('is-active');
+      moveBlobTo(item, !opts.skipAnim);
+    }
+
+    function findActiveByPath() {
+      let path = (window.location.pathname || '/').replace(/\/+$/, '');
+      if (!path) path = '/';
+      let best = null;
+      let bestLen = -1;
+      items.forEach((item) => {
+        const href = item.getAttribute('data-nav-href');
+        if (!href) return;
+        if (href === '/') {
+          if (path === '/' && bestLen < 1) {
+            best = item;
+            bestLen = 1;
+          }
+        } else if (path === href || path.indexOf(href + '/') === 0) {
+          if (href.length > bestLen) {
+            best = item;
+            bestLen = href.length;
+          }
+        }
+      });
+      return best;
+    }
+
+    function initialActive() {
+      const active = findActiveByPath();
+      if (active) {
+        setActive(active, { skipAnim: true });
+      } else if (blob) {
+        blob.style.opacity = '0';
+      }
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const active = nav.querySelector('.bottom-nav-item.is-active');
+        if (active) moveBlobTo(active, false);
+        const supportMenu = document.getElementById('bottom-support-menu');
+        if (supportMenu && supportMenu.getAttribute('data-state') === 'open') {
+          if (typeof positionSupportMenu === 'function') positionSupportMenu();
+        }
+      }, 100);
+    });
+
+    items.forEach((item) => {
+      const action = item.getAttribute('data-nav-action');
+      if (action === 'cart') {
+        item.addEventListener('click', () => {
+          const restore = findActiveByPath();
+          setActive(item);
+          setTimeout(() => {
+            if (restore && restore !== item) {
+              setActive(restore);
+            } else {
+              item.classList.remove('is-active');
+              if (blob) blob.style.opacity = '0';
+            }
+          }, 700);
+        });
+      }
+    });
+
+    function updateBottomCartBadge() {
+      const badge = document.getElementById('bottom-nav-cart-badge');
+      if (!badge) return;
+      const count = window.Cart && Cart.getCount ? Cart.getCount() : 0;
+      if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : String(count);
+        const wasVisible = badge.classList.contains('is-visible');
+        badge.classList.add('is-visible');
+        if (!wasVisible) {
+          badge.classList.remove('pop');
+          void badge.offsetWidth;
+          badge.classList.add('pop');
+        }
+      } else {
+        badge.classList.remove('is-visible', 'pop');
+      }
+    }
+
+    const _origUpdateCartBadge = window.updateCartBadge;
+    window.updateCartBadge = function () {
+      try {
+        if (typeof _origUpdateCartBadge === 'function') {
+          _origUpdateCartBadge.apply(this, arguments);
+        }
+      } catch (e) {}
+      updateBottomCartBadge();
+    };
+
+    function boot() {
+      initialActive();
+      updateBottomCartBadge();
+      requestAnimationFrame(() => nav.classList.add('is-mounted'));
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+    window.addEventListener('load', () => {
+      const active = nav.querySelector('.bottom-nav-item.is-active');
+      if (active) moveBlobTo(active, false);
+      updateBottomCartBadge();
+    });
+    document.addEventListener('cart:updated', updateBottomCartBadge);
+
+    // --- Bottom support dropdown ---
+    const supportMenu = document.getElementById('bottom-support-menu');
+    const supportTrigger = document.getElementById('bottom-support-trigger');
+
+    function setSupportActiveVisual(open) {
+      if (!supportTrigger) return;
+      if (open) {
+        items.forEach((i) => i.classList.remove('is-active'));
+        supportTrigger.classList.add('is-active');
+        moveBlobTo(supportTrigger, true);
+      } else {
+        const restore = findActiveByPath();
+        if (restore) {
+          setActive(restore);
+        } else {
+          supportTrigger.classList.remove('is-active');
+          if (blob) blob.style.opacity = '0';
+        }
+      }
+    }
+
+    function positionSupportMenu() {
+      if (!supportMenu || !supportTrigger) return;
+      const card = supportMenu.querySelector('.bottom-support-card');
+      const isDesktop = window.innerWidth >= 768;
+      if (!isDesktop) {
+        supportMenu.style.left = '';
+        supportMenu.style.right = '';
+        supportMenu.style.bottom = '';
+        supportMenu.style.top = '';
+        supportMenu.style.width = '';
+        supportMenu.style.maxWidth = '';
+        if (card) card.style.removeProperty('--arrow-left');
+        return;
+      }
+      const tr = supportTrigger.getBoundingClientRect();
+      const dropdownWidth = 320;
+      const vw = window.innerWidth;
+      const shiftLeft = 60;
+      const buttonCenter = tr.left + tr.width / 2;
+      let left = buttonCenter - dropdownWidth / 2 - shiftLeft;
+      left = Math.max(12, Math.min(left, vw - dropdownWidth - 12));
+      supportMenu.style.left = left + 'px';
+      supportMenu.style.right = 'auto';
+      supportMenu.style.top = 'auto';
+      supportMenu.style.bottom = (window.innerHeight - tr.top + 12) + 'px';
+      supportMenu.style.width = dropdownWidth + 'px';
+      supportMenu.style.maxWidth = dropdownWidth + 'px';
+      if (card) {
+        const arrowLeftPx = Math.max(20, Math.min(dropdownWidth - 20, buttonCenter - left));
+        card.style.setProperty('--arrow-left', arrowLeftPx + 'px');
+      }
+    }
+
+    window.openBottomSupport = function () {
+      if (!supportMenu || !supportTrigger) return;
+      // Close the top navbar support dropdown if it's open, to avoid duplicates
+      if (typeof closeSupportMenu === 'function') {
+        try { closeSupportMenu(); } catch (e) {}
+      }
+      positionSupportMenu();
+      supportMenu.setAttribute('data-state', 'open');
+      supportMenu.setAttribute('aria-hidden', 'false');
+      supportTrigger.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('bottom-support-open');
+      setSupportActiveVisual(true);
+    };
+
+    window.closeBottomSupport = function () {
+      if (!supportMenu || !supportTrigger) return;
+      supportMenu.setAttribute('data-state', 'closed');
+      supportMenu.setAttribute('aria-hidden', 'true');
+      supportTrigger.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('bottom-support-open');
+      setSupportActiveVisual(false);
+    };
+
+    window.toggleBottomSupport = function (e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (!supportMenu) return;
+      if (supportMenu.getAttribute('data-state') === 'open') {
+        window.closeBottomSupport();
+      } else {
+        window.openBottomSupport();
+      }
+    };
+
+    // Close on outside click
+    document.addEventListener('click', (event) => {
+      if (!supportMenu || supportMenu.getAttribute('data-state') !== 'open') return;
+      const t = event.target;
+      if (supportMenu.contains(t)) return;
+      if (supportTrigger && supportTrigger.contains(t)) return;
+      window.closeBottomSupport();
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && supportMenu && supportMenu.getAttribute('data-state') === 'open') {
+        window.closeBottomSupport();
+      }
+    });
+
+    // --- Lift Crisp chat widget above the bottom nav (mobile + desktop) ---
+    function shiftCrispForBottomNav() {
+      const crisp = document.querySelector('.crisp-client');
+      if (!crisp) return false;
+      crisp.setAttribute('data-bottom-nav-shift', '');
+      const targetBottom = window.innerWidth >= 768
+        ? '114px'
+        : 'calc(80px + env(safe-area-inset-bottom))';
+      const els = crisp.querySelectorAll('a, button, [role="button"]');
+      els.forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        if (cs.position === 'fixed' || cs.position === 'absolute') {
+          const b = parseFloat(cs.bottom);
+          if (!isNaN(b) && b < 80) {
+            el.style.setProperty('bottom', targetBottom, 'important');
+          }
+        }
+      });
+      return true;
+    }
+
+    let crispAttempts = 0;
+    const crispInterval = setInterval(() => {
+      if (shiftCrispForBottomNav() || ++crispAttempts > 30) {
+        clearInterval(crispInterval);
+      }
+    }, 400);
+
+    // Re-apply when Crisp loads later (it injects asynchronously)
+    const crispObserver = new MutationObserver(() => {
+      if (document.querySelector('.crisp-client')) {
+        shiftCrispForBottomNav();
+      }
+    });
+    crispObserver.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => crispObserver.disconnect(), 30000);
+
+    window.addEventListener('resize', () => {
+      shiftCrispForBottomNav();
+    });
+  })();
+</script>
