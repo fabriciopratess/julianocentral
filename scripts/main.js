@@ -550,7 +550,7 @@ document.addEventListener('click', function (e) {
 (function routeJulianoSupportLinks() {
   const OLD_SUPPORT_PATH = '/suporte/novo';
   const NEW_SUPPORT_PATH = '/suporte/loja/juliano';
-  const SUPPORT_PANEL_ORIGIN = 'https://kesneycentral.lovable.app';
+  const SUPPORT_PANEL_ORIGIN = 'https://kesneycentral.shop';
 
   function rewriteSupportAnchor(anchor) {
     const rawHref = anchor.getAttribute('href');
