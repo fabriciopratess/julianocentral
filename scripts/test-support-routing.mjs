@@ -33,8 +33,8 @@ runInNewContext(file.slice(start), {
   URL,
 });
 
-assert.equal(old.value, 'https://painel.exemplo.com/suporte/loja/juliano');
-assert.equal(oldWithQuery.value, 'https://painel.exemplo.com/suporte/loja/juliano?fonte=juliano');
+assert.equal(old.value, 'https://kesneycentral.lovable.app/suporte/loja/juliano');
+assert.equal(oldWithQuery.value, 'https://kesneycentral.lovable.app/suporte/loja/juliano?fonte=juliano');
 assert.equal(safe.value, 'https://juliano.exemplo.com/produto/1');
 assert.equal(otherSite.value, 'https://painel.exemplo.com/suporte/loja/kesney');
 
@@ -42,5 +42,5 @@ const dynamic = createAnchor('https://painel.exemplo.com/suporte/novo');
 listeners.get('click')({
   target: { closest: () => dynamic },
 });
-assert.equal(dynamic.value, 'https://painel.exemplo.com/suporte/loja/juliano');
+assert.equal(dynamic.value, 'https://kesneycentral.lovable.app/suporte/loja/juliano');
 console.log('Juliano link routing tests passed (storefront integration pending).');
