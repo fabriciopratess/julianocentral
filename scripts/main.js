@@ -550,6 +550,7 @@ document.addEventListener('click', function (e) {
 (function routeJulianoSupportLinks() {
   const OLD_SUPPORT_PATH = '/suporte/novo';
   const NEW_SUPPORT_PATH = '/suporte/loja/juliano';
+  const SUPPORT_PANEL_ORIGIN = 'https://kesneycentral.lovable.app';
 
   function rewriteSupportAnchor(anchor) {
     const rawHref = anchor.getAttribute('href');
@@ -559,7 +560,8 @@ document.addEventListener('click', function (e) {
       if (!['http:', 'https:'].includes(url.protocol)) return;
       if (url.pathname.replace(/\/+$/, '') !== OLD_SUPPORT_PATH) return;
       url.pathname = NEW_SUPPORT_PATH;
-      anchor.href = url.href;
+      const destination = new URL(url.pathname + url.search + url.hash, SUPPORT_PANEL_ORIGIN);
+      anchor.href = destination.href;
     } catch {
       // Links inválidos, locais ou externos sem rota de suporte ficam intactos.
     }
