@@ -535,3 +535,52 @@ document.addEventListener('click', function (e) {
   }
 });
 /* Sidebar categories handlers */
+
+
+/**
+ * Juliano CentralCart — compatibilidade para links antigos de suporte.
+ *
+ * O link configurado no site pode ainda usar /suporte/novo (formulário legado
+ * Kesney). Esta adaptação preserva o domínio do painel já configurado no href,
+ * mas acrescenta a identificação EXCLUSIVA desta loja.
+ *
+ * Publicar esta alteração SOMENTE depois de ativar a rota juliano no banco e
+ * testar /suporte/loja/juliano; antes disso, o link não funcionará.
+ */
+(function routeJulianoSupportLinks() {
+  const OLD_SUPPORT_PATH = '/suporte/novo';
+  const NEW_SUPPORT_PATH = '/suporte/loja/juliano';
+
+  function rewriteSupportAnchor(anchor) {
+    const rawHref = anchor.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#')) return;
+    try {
+      const url = new URL(rawHref, window.location.href);
+      if (!['http:', 'https:'].includes(url.protocol)) return;
+      if (url.pathname.replace(/\/+$/, '') !== OLD_SUPPORT_PATH) return;
+      url.pathname = NEW_SUPPORT_PATH;
+      anchor.href = url.href;
+    } catch {
+      // Links inválidos, locais ou externos sem rota de suporte ficam intactos.
+    }
+  }
+
+  function rewriteVisibleSupportLinks() {
+    document.querySelectorAll('a[href]').forEach(rewriteSupportAnchor);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', rewriteVisibleSupportLinks, { once: true });
+  } else {
+    rewriteVisibleSupportLinks();
+  }
+
+  // Links inseridos dinamicamente pelo tema também são corrigidos antes
+  // da navegação. Não altera outros endereços ou o comportamento do checkout.
+  document.addEventListener('click', function (event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const anchor = target.closest('a[href]');
+    if (anchor) rewriteSupportAnchor(anchor);
+  }, true);
+})();
