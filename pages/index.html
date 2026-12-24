@@ -90,3 +90,238 @@
     </div>
   </section>
 </div>
+
+<!-- JulianoNet: anúncio de suporte automatizado (exclusivo da página inicial) -->
+<style>
+  #juliano-support-news {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(444px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid hsl(var(--primary) / 0.40);
+    border-radius: 20px;
+    background: rgb(var(--background));
+    color: rgb(var(--foreground));
+    box-shadow: 0 24px 90px rgba(0,0,0,0.65), 0 0 40px hsl(var(--primary) / 0.12);
+  }
+  #juliano-support-news:not([open]) { display: none; }
+  #juliano-support-news[open] {
+    animation: juliano-news-enter .56s cubic-bezier(.18,.85,.25,1) both;
+  }
+  #juliano-support-news::backdrop {
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(5px);
+    animation: juliano-news-fade .35s ease-out both;
+  }
+  #juliano-support-news .jsn-card {
+    position: relative;
+    padding: 28px;
+    background: radial-gradient(ellipse at 25% 0%, hsl(var(--primary) / .15), transparent 55%);
+  }
+  #juliano-support-news .jsn-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: rgb(var(--muted-foreground));
+    background: rgb(var(--foreground) / .05);
+    cursor: pointer;
+  }
+  #juliano-support-news .jsn-close:hover,
+  #juliano-support-news .jsn-later:hover { color: rgb(var(--foreground)); }
+  #juliano-support-news .jsn-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 28px;
+    margin-bottom: 18px;
+  }
+  #juliano-support-news .jsn-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border: 1px solid hsl(var(--primary) / .36);
+    border-radius: 16px;
+    color: hsl(var(--primary));
+    background: hsl(var(--primary) / .12);
+  }
+  #juliano-support-news[open] .jsn-icon {
+    animation: juliano-news-glow 1.5s .42s ease-out 2;
+  }
+  #juliano-support-news .jsn-kicker {
+    display: inline-block;
+    color: hsl(var(--primary));
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+  }
+  #juliano-support-news h2 {
+    font-size: clamp(24px, 6vw, 30px);
+    line-height: 1.12;
+    font-weight: 750;
+    letter-spacing: -.035em;
+    margin: 0 0 10px;
+  }
+  #juliano-support-news .jsn-description {
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgb(var(--muted-foreground));
+  }
+  #juliano-support-news .jsn-steps {
+    display: grid;
+    gap: 14px;
+    margin: 22px 0;
+    padding: 16px;
+    background: rgb(var(--foreground) / .035);
+    border: 1px solid rgb(var(--foreground) / .075);
+    border-radius: 12px;
+    list-style: none;
+  }
+  #juliano-support-news .jsn-steps li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  #juliano-support-news .jsn-steps i,
+  #juliano-support-news .jsn-steps svg {
+    flex: none;
+    color: hsl(var(--primary));
+  }
+  #juliano-support-news[open] .jsn-steps li {
+    animation: juliano-news-step .38s ease-out both;
+  }
+  #juliano-support-news[open] .jsn-steps li:nth-child(1) { animation-delay: .16s; }
+  #juliano-support-news[open] .jsn-steps li:nth-child(2) { animation-delay: .24s; }
+  #juliano-support-news[open] .jsn-steps li:nth-child(3) { animation-delay: .32s; }
+  #juliano-support-news .jsn-live {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: hsl(var(--primary));
+    margin-bottom: 20px;
+  }
+  #juliano-support-news .jsn-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+  }
+  #juliano-support-news .jsn-action {
+    height: auto;
+    min-height: 48px;
+    width: 100%;
+    border-radius: 12px;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  #juliano-support-news .jsn-later {
+    display: block;
+    width: 100%;
+    padding: 12px 8px 0;
+    min-height: 40px;
+    font-size: 13px;
+    color: rgb(var(--muted-foreground));
+    cursor: pointer;
+  }
+  #juliano-support-news button:focus-visible,
+  #juliano-support-news a:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
+  }
+  @keyframes juliano-news-enter {
+    from { opacity: 0; transform: translateY(20px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes juliano-news-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes juliano-news-step {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes juliano-news-glow {
+    0%, 100% { box-shadow: 0 0 0 hsl(var(--primary) / 0); }
+    45% { box-shadow: 0 0 0 6px hsl(var(--primary) / .09), 0 0 20px hsl(var(--primary) / .25); }
+  }
+  @media (max-width: 400px) {
+    #juliano-support-news .jsn-card { padding: 20px; }
+    #juliano-support-news .jsn-steps { padding: 13px; margin: 18px 0; gap: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #juliano-support-news[open],
+    #juliano-support-news::backdrop,
+    #juliano-support-news[open] .jsn-icon,
+    #juliano-support-news[open] .jsn-steps li { animation: none; }
+  }
+</style>
+<dialog id="juliano-support-news" aria-labelledby="juliano-support-news-title" aria-describedby="juliano-support-news-description">
+  <div class="jsn-card">
+    <button type="button" class="jsn-close" data-news-close aria-label="Fechar aviso" autofocus>
+      <i data-lucide="x" class="size-5" aria-hidden="true"></i>
+    </button>
+    <div class="jsn-top">
+      <span class="jsn-icon" aria-hidden="true"><i data-lucide="headset" class="size-7"></i></span>
+      <span class="jsn-kicker">Novidade na JulianoNet</span>
+    </div>
+    <h2 id="juliano-support-news-title">Seu suporte ficou<br>muito mais fácil!</h2>
+    <p class="jsn-description" id="juliano-support-news-description">Conheça nosso novo suporte automatizado. Abra sua solicitação em poucos passos:</p>
+    <ol class="jsn-steps">
+      <li><i data-lucide="mail" class="size-5" aria-hidden="true"></i><span>Informe seu e-mail.</span></li>
+      <li><i data-lucide="user-round" class="size-5" aria-hidden="true"></i><span>Selecione a conta com problema.</span></li>
+      <li><i data-lucide="message-square" class="size-5" aria-hidden="true"></i><span>Conte pra gente o que aconteceu.</span></li>
+    </ol>
+    <p class="jsn-live"><span class="jsn-dot" aria-hidden="true"></span>Acompanhe seu chamado em tempo real.</p>
+    <a href="https://kesneycentral.shop/suporte/loja/juliano" class="btn-primary jsn-action">
+      Acessar suporte <i data-lucide="arrow-right" class="size-4" aria-hidden="true"></i>
+    </a>
+    <button type="button" class="jsn-later" data-news-later>Agora não</button>
+  </div>
+</dialog>
+<script>
+  (function initJulianoSupportNews(doc, win) {
+  const modal = doc.getElementById('juliano-support-news');
+  if (!modal || typeof modal.showModal !== 'function') return;
+  const key = 'julianonet-support-news-v1';
+  const delay = 1400;
+  let displayed = false;
+  let timer;
+  function alreadySeen() {
+    try { return win.sessionStorage.getItem(key) === '1'; }
+    catch (_) { return false; }
+  }
+  function showNews() {
+    if (displayed || alreadySeen() || doc.visibilityState === 'hidden' || modal.open) return;
+    if (doc.querySelector('dialog[open], .dialog[data-state="open"]')) return;
+    try { modal.showModal(); }
+    catch (_) { return; }
+    displayed = true;
+    try { win.sessionStorage.setItem(key, '1'); } catch (_) {}
+    doc.removeEventListener('visibilitychange', schedule);
+  }
+  function schedule() {
+    if (displayed || alreadySeen() || doc.visibilityState === 'hidden') return;
+    win.clearTimeout(timer);
+    timer = win.setTimeout(showNews, delay);
+  }
+  modal.querySelector('[data-news-close]').addEventListener('click', () => modal.close());
+  modal.querySelector('[data-news-later]').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
+  doc.addEventListener('visibilitychange', schedule);
+  schedule();
+})(document, window);
+</script>
